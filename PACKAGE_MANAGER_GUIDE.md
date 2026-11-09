@@ -110,6 +110,14 @@ Once the notability thresholds are met, the same formula can be proposed to [Hom
 
 ## 🐧 Linux Package Managers (Optional)
 
+### DEB / RPM on GitHub Releases (done, from 0.8.2)
+
+`release.yml` builds `fds_X.Y.Z-1_amd64.deb` and `fds-X.Y.Z-1.x86_64.rpm` for each stable tag with [nFPM](https://nfpm.goreleaser.com/) (`packaging/linux/nfpm.yaml`) and attaches them to the GitHub Release. Pre-releases get no packages.
+
+- The Linux binary is built in a Rocky Linux 9 container (glibc 2.34), and `scripts/check_linux_glibc.py` fails the build if it needs a newer glibc. The packages depend on `libc6 (>= 2.34), libgcc-s1` / `glibc >= 2.34, libgcc`.
+- `scripts/verify-linux-package.sh` installs, upgrades (from a 0.0.1 test package), starts and removes the packages on Debian 12 / 13, Ubuntu 22.04 / 24.04, Fedora 45 and Rocky Linux 9. Run it locally the same way, for example `docker run --rm -v "$PWD:/w:ro" -w /w debian:12 bash scripts/verify-linux-package.sh deb NEW.deb OLD.deb X.Y.Z`.
+- Users install the downloaded file (`sudo apt install ./fds_X.Y.Z-1_amd64.deb`, `sudo dnf install ./fds-X.Y.Z-1.x86_64.rpm`). There is no APT/RPM repository yet, so `apt upgrade` / `dnf upgrade` do not update FDS, and the packages are not signed. A signed repository is a separate task.
+
 ### Arch Linux (AUR)
 
 **Steps**:

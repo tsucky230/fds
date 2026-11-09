@@ -1,0 +1,59 @@
+# nFPM configuration for the Linux x86_64 DEB and RPM packages (Issue #1).
+# Run from the repository root after copying the Linux release binary to target/nfpm/fds
+# (nFPM does not expand environment variables in contents.src), with VERSION (X.Y.Z) set:
+#   mkdir -p target/nfpm && cp dist/fds-0.8.2-x86_64-unknown-linux-gnu target/nfpm/fds
+#   VERSION=0.8.2 nfpm package --config packaging/linux/nfpm.yaml --packager deb --target dist/fds_0.8.2-1_amd64.deb
+# The binary is built on ubuntu-24.04 and checked to need glibc 2.34 or older
+# (scripts/check_linux_glibc.py), so the dependencies below are written by hand.
+name: fds
+arch: amd64
+platform: linux
+version: ${VERSION}
+release: 1
+section: utils
+priority: optional
+maintainer: Qraft Node Kyoto <44319113+tsucky230@users.noreply.github.com>
+vendor: Qraft Node Kyoto
+homepage: https://tsucky230.github.io/fds/
+license: GPL-3.0-only
+description: |-
+  Lightweight, fast TUI file manager focused on keyboard operation
+  FDS works in a local terminal, over SSH and in tmux, and on Linux without
+  a GUI.
+
+contents:
+  - src: target/nfpm/fds
+    dst: /usr/bin/fds
+    file_info:
+      mode: 0755
+      owner: root
+      group: root
+  - src: packaging/linux/copyright
+    dst: /usr/share/doc/fds/copyright
+    packager: deb
+    file_info:
+      mode: 0644
+  - src: LICENSE
+    dst: /usr/share/licenses/fds/LICENSE
+    type: license
+    packager: rpm
+    file_info:
+      mode: 0644
+  - src: NOTICE.md
+    dst: /usr/share/doc/fds/NOTICE.md
+    file_info:
+      mode: 0644
+  - src: README.md
+    dst: /usr/share/doc/fds/README.md
+    file_info:
+      mode: 0644
+
+overrides:
+  deb:
+    depends:
+      - libc6 (>= 2.34)
+      - libgcc-s1
+  rpm:
+    depends:
+      - glibc >= 2.34
+      - libgcc

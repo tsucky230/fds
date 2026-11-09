@@ -7,6 +7,13 @@
 
 ## [Unreleased]
 
+### Added
+- Linux x86_64 用の DEB（`fds_X.Y.Z-1_amd64.deb`）と RPM（`fds-X.Y.Z-1.x86_64.rpm`）を、安定版の GitHub Release に付けるようにしました。Debian 12 / 13、Ubuntu 22.04 / 24.04、Fedora 45、Rocky Linux 9 で、導入・更新・起動・削除を確かめています。プレリリース版には付けません（`packaging/linux/nfpm.yaml`、`scripts/verify-linux-package.sh`）
+
+### Changed
+- Linux のバイナリを Rocky Linux 9（glibc 2.34）のコンテナでビルドするようにしました。これまでの Ubuntu 24.04 でのビルドでは、Debian 12・Ubuntu 22.04・Rocky Linux 9 で起動のたびに `weak version 'GLIBC_2.39' not found` の警告が出ていました。必要な glibc が 2.34 を超えないことをリリースのワークフローで確かめます（`scripts/check_linux_glibc.py`）
+- リリースのワークフローで、公開するファイルの組がちょうど期待どおりかを確かめてからチェックサムを作るようにしました（`scripts/check_release_assets.py`）
+
 ## [0.8.1] - 2026-11-03
 
 Windows のバイナリが、素の Windows でも動くようにしたリリースです。

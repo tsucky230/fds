@@ -1,4 +1,5 @@
-# Builds release binaries for 5 targets and publishes a GitHub Release when a v*.*.* tag is pushed.
+# Builds release binaries for 5 targets, plus DEB and RPM packages for Linux x86_64 (stable versions
+# only), and publishes a GitHub Release when a v*.*.* tag is pushed.
 # Run it manually (workflow_dispatch) for a dry run: everything except creating the Release.
 name: Release
 
@@ -72,26 +73,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Linux x86_64 (GNU)
-          - os: ubuntu-latest
-            target: x86_64-unknown-linux-gnu
-            artifact_name: fds
-            
+          # Linux x86_64 is built by the build-linux job.
+
           # macOS x86_64 (Intel)
           - os: macos-latest
             target: x86_64-apple-darwin
             artifact_name: fds
-            
+
           # macOS aarch64 (Apple Silicon / M1+)
           - os: macos-latest
             target: aarch64-apple-darwin
             artifact_name: fds
-            
+
           # Windows x86_64 (MSVC)
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             artifact_name: fds.exe
-            
+
           # Windows aarch64 (ARM64, for Surface/tablet devices)
           - os: windows-latest
             target: aarch64-pc-windows-msvc
@@ -146,50 +144,224 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  generate-checksums:
-    name: Generate Checksums
-    runs-on: ubuntu-latest
-    needs: [validate-release, build-binaries]
+  # Linux x86_64 (GNU), built in Rocky Linux 9 (glibc 2.34), the oldest supported system. Linked on a
+  # newer glibc, the binary would carry weak references such as GLIBC_2.39 (pidfd_spawnp), and the
+  # loader prints "weak version `GLIBC_2.39' not found" on every start on Debian 12, Ubuntu 22.04
+  # and Rocky Linux 9. The same binary goes into the DEB and RPM packages.
+  build-linux:
+    name: Build x86_64-unknown-linux-gnu
+    runs-on: ubuntu-24.04
+    container: rockylinux/rockylinux:9
+    needs: validate-release
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.validate-release.outputs.version }}
+      BIN: target/x86_64-unknown-linux-gnu/release/fds
     steps:
+      - name: Install Build Tools
+        run: dnf install -y -q gcc binutils python3 git tar
+
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-gnu
+
+      - name: Build Release Binary
+        run: cargo build --release --locked --target x86_64-unknown-linux-gnu
+
+      - name: Check glibc Versions
+        run: |
+          python3 scripts/check_linux_glibc.py "$BIN" --max 2.34
+          out=$("$BIN" --version 2>&1)
+          if [ "$out" != "fds $VERSION" ]; then
+            echo "::error::$BIN --version printed '$out', expected 'fds $VERSION'"
+            exit 1
+          fi
+
+      - name: Stage Binary
+        run: |
+          mkdir -p dist
+          cp "$BIN" "dist/fds-${VERSION}-x86_64-unknown-linux-gnu"
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bin-x86_64-unknown-linux-gnu
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  # DEB and RPM for stable versions. A pre-release gets binaries only, because the package
+  # version order of pre-releases (`~`) is not set up.
+  build-linux-packages:
+    name: Build DEB and RPM
+    if: needs.validate-release.outputs.is-prerelease == 'false'
+    runs-on: ubuntu-24.04
+    needs: [validate-release, build-linux]
+    env:
+      VERSION: ${{ needs.validate-release.outputs.version }}
+      NFPM_VERSION: 2.48.0
+      NFPM_SHA256: 6d7f9a28b2f397934403950fcbba83f598b08d02edbe79a0815b3b4897341750
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: bin-x86_64-unknown-linux-gnu
+          path: dist
+
+      - name: Install nFPM
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/nfpm.tar.gz" \
+            "https://github.com/goreleaser/nfpm/releases/download/v${NFPM_VERSION}/nfpm_${NFPM_VERSION}_Linux_x86_64.tar.gz"
+          echo "${NFPM_SHA256}  $RUNNER_TEMP/nfpm.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/nfpm.tar.gz" -C "$RUNNER_TEMP" nfpm
+          "$RUNNER_TEMP/nfpm" --version
+
+      # packaging/linux/nfpm.yaml reads the binary from target/nfpm/fds.
+      # The 0.0.1 packages are only for the upgrade test and are never published.
+      - name: Build Packages
+        run: |
+          mkdir -p target/nfpm pkg test-fixture
+          install -m 0755 "dist/fds-${VERSION}-x86_64-unknown-linux-gnu" target/nfpm/fds
+          NFPM="$RUNNER_TEMP/nfpm"
+          "$NFPM" package --config packaging/linux/nfpm.yaml --packager deb --target "pkg/fds_${VERSION}-1_amd64.deb"
+          "$NFPM" package --config packaging/linux/nfpm.yaml --packager rpm --target "pkg/fds-${VERSION}-1.x86_64.rpm"
+          VERSION=0.0.1 "$NFPM" package --config packaging/linux/nfpm.yaml --packager deb --target test-fixture/fds_0.0.1-1_amd64.deb
+          VERSION=0.0.1 "$NFPM" package --config packaging/linux/nfpm.yaml --packager rpm --target test-fixture/fds-0.0.1-1.x86_64.rpm
+          ls -l pkg test-fixture
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-linux
+          path: pkg/*
+          if-no-files-found: error
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-fixture-linux
+          path: test-fixture/*
+          if-no-files-found: error
+          retention-days: 7
+
+  # Installs, upgrades (from the 0.0.1 test package), starts and removes the packages in clean
+  # containers of each supported distribution. The same command works locally with Docker.
+  test-linux-packages:
+    name: Test ${{ matrix.image }}
+    runs-on: ubuntu-24.04
+    needs: [validate-release, build-linux-packages]
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: debian:12
+            kind: deb
+          - image: debian:13
+            kind: deb
+          - image: ubuntu:22.04
+            kind: deb
+          - image: ubuntu:24.04
+            kind: deb
+          - image: fedora:45
+            kind: rpm
+          - image: rockylinux/rockylinux:9
+            kind: rpm
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: pkg-linux
+          path: pkg
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-fixture-linux
+          path: test-fixture
+
+      - name: Verify Package
+        env:
+          VERSION: ${{ needs.validate-release.outputs.version }}
+          IMAGE: ${{ matrix.image }}
+          KIND: ${{ matrix.kind }}
+        run: |
+          if [ "$KIND" = deb ]; then
+            new="pkg/fds_${VERSION}-1_amd64.deb" old=test-fixture/fds_0.0.1-1_amd64.deb
+          else
+            new="pkg/fds-${VERSION}-1.x86_64.rpm" old=test-fixture/fds-0.0.1-1.x86_64.rpm
+          fi
+          docker run --rm -v "$PWD:/w:ro" -w /w "$IMAGE" \
+            bash scripts/verify-linux-package.sh "$KIND" "$new" "$old" "$VERSION"
+
+  # Collects the files to publish, checks that they are exactly the expected set (5 binaries, plus
+  # DEB and RPM for a stable version), and writes the checksums. create-release publishes only this.
+  generate-checksums:
+    name: Collect Release Assets
+    runs-on: ubuntu-latest
+    needs: [validate-release, build-binaries, build-linux, test-linux-packages]
+    # The package jobs are skipped for a pre-release; otherwise their tests must pass.
+    if: >-
+      ${{ !cancelled()
+          && needs.build-binaries.result == 'success'
+          && needs.build-linux.result == 'success'
+          && (needs.test-linux-packages.result == 'success'
+              || (needs.test-linux-packages.result == 'skipped'
+                  && needs.validate-release.outputs.is-prerelease == 'true')) }}
+    steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           pattern: bin-*
           path: dist
           merge-multiple: true
 
+      - uses: actions/download-artifact@v4
+        if: needs.test-linux-packages.result == 'success'
+        with:
+          name: pkg-linux
+          path: dist
+
       # Bare file names so users can run `sha256sum -c` next to the downloads
-      - name: Generate SHA256 Checksums
-        working-directory: dist
+      - name: Check Assets and Generate SHA256 Checksums
         env:
           VERSION: ${{ needs.validate-release.outputs.version }}
         run: |
-          sha256sum fds-* > "fds-${VERSION}-checksums.sha256"
+          python3 scripts/check_release_assets.py --version "$VERSION" dist > "$RUNNER_TEMP/assets.txt"
+          cd dist
+          xargs -d '\n' sha256sum -- < "$RUNNER_TEMP/assets.txt" > "fds-${VERSION}-checksums.sha256"
           cat "fds-${VERSION}-checksums.sha256"
-          [ "$(wc -l < "fds-${VERSION}-checksums.sha256")" -eq 5 ]
 
       - uses: actions/upload-artifact@v4
         with:
-          name: checksums
-          path: dist/*.sha256
+          name: release-assets
+          path: dist/*
           if-no-files-found: error
           retention-days: 7
 
   create-release:
     name: Create GitHub Release
-    if: github.event_name == 'push'
+    if: ${{ github.event_name == 'push' && !cancelled() && needs.generate-checksums.result == 'success' }}
     runs-on: ubuntu-latest
     needs: [validate-release, generate-checksums]
     steps:
       - uses: actions/checkout@v4
 
+      # Only the checked set: the upgrade-test packages must not be published.
       - uses: actions/download-artifact@v4
         with:
+          name: release-assets
           path: dist
-          merge-multiple: true
 
       - name: Prepare Assets and Notes
         env:
           VERSION: ${{ needs.validate-release.outputs.version }}
+          IS_PRERELEASE: ${{ needs.validate-release.outputs.is-prerelease }}
         run: |
           cp sbom/fds.cdx.json "dist/fds-${VERSION}-sbom.cdx.json"
           awk -v h="## [$VERSION]" 'index($0, h) == 1 { f = 1; next } f && /^## \[/ { exit } f' CHANGELOG.md > notes.md
@@ -201,19 +373,36 @@ jobs:
 
           ## Install
 
-          Download the binary for your platform below and verify it:
+          Download the file for your platform below and verify it:
 
           \`\`\`bash
           sha256sum -c --ignore-missing fds-${VERSION}-checksums.sha256
           \`\`\`
+          EOF
+          if [ "$IS_PRERELEASE" = false ]; then
+            cat >> notes.md <<EOF
 
-          Or build from source:
+          ### Linux packages (x86_64)
+
+          Tested on Debian 12 / 13, Ubuntu 22.04 / 24.04, Fedora 45 and Rocky Linux 9 (glibc 2.34 or later).
+
+          \`\`\`bash
+          sudo apt install ./fds_${VERSION}-1_amd64.deb    # Debian / Ubuntu
+          sudo dnf install ./fds-${VERSION}-1.x86_64.rpm   # Fedora / Rocky Linux
+          \`\`\`
+
+          To update, install a newer package the same way. Remove with \`sudo apt remove fds\` or \`sudo dnf remove fds\`; settings in \`~/.config/fds\` are kept. The packages are not signed.
+          EOF
+          fi
+          cat >> notes.md <<EOF
+
+          ### From source
 
           \`\`\`bash
           cargo install --git https://github.com/tsucky230/fds --tag v${VERSION} --locked
           \`\`\`
 
-          SBOM (CycloneDX): \`fds-${VERSION}-sbom.cdx.json\` · License: GPL-3.0-only
+          SBOM (CycloneDX): \`fds-${VERSION}-sbom.cdx.json\` · License: GPL-3.0-only · Source code: the archives below (tag v${VERSION})
           EOF
           ls -l dist
 

@@ -21,6 +21,14 @@ Homebrew (macOS / Linux):
 brew install tsucky230/tap/fds
 ```
 
+Linux packages (x86_64, from 0.8.2): download the DEB or RPM and the checksum list from [GitHub Releases](https://github.com/tsucky230/fds/releases). Tested on Debian 12 / 13, Ubuntu 22.04 / 24.04, Fedora 45 and Rocky Linux 9 (glibc 2.34 or later).
+
+```bash
+sha256sum -c --ignore-missing fds-X.Y.Z-checksums.sha256
+sudo apt install ./fds_X.Y.Z-1_amd64.deb   # Debian / Ubuntu
+sudo dnf install ./fds-X.Y.Z-1.x86_64.rpm  # Fedora / Rocky Linux
+```
+
 From source, requires Rust (stable). At the repository root:
 
 ```bash

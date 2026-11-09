@@ -7,6 +7,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- Stable GitHub Releases include a DEB (`fds_X.Y.Z-1_amd64.deb`) and an RPM (`fds-X.Y.Z-1.x86_64.rpm`) for Linux x86_64. Install, upgrade, start and removal are tested on Debian 12 / 13, Ubuntu 22.04 / 24.04, Fedora 45 and Rocky Linux 9. Pre-releases have no packages (`packaging/linux/nfpm.yaml`, `scripts/verify-linux-package.sh`)
+
+### Changed
+- The Linux binary is built in a Rocky Linux 9 (glibc 2.34) container. Built on Ubuntu 24.04 as before, it printed `weak version 'GLIBC_2.39' not found` on every start on Debian 12, Ubuntu 22.04 and Rocky Linux 9. The release workflow checks that it needs glibc 2.34 or older (`scripts/check_linux_glibc.py`)
+- The release workflow checks that the files to publish are exactly the expected set before it writes the checksums (`scripts/check_release_assets.py`)
+
 ## [0.8.1] - 2026-11-03
 
 This release makes the Windows binaries run on a clean Windows.

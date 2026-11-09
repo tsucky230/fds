@@ -101,16 +101,20 @@ Tag pushed (e.g., v0.8.0)
 [Step 1] Tag = Cargo.toml version, CHANGELOG entries, SBOM version, cargo test
         ↓
 [Step 2] Build binaries for Windows / macOS / Linux
+         (Linux x86_64 in a Rocky Linux 9 container: glibc 2.34 or older required)
         ↓
-[Step 3] Generate checksums (SHA256)
+[Step 3] Stable versions only: build DEB / RPM with nFPM, then install, upgrade,
+         start and remove them on Debian 12 / 13, Ubuntu 22.04 / 24.04, Fedora 45, Rocky Linux 9
         ↓
-[Step 4] Create GitHub Release with:
+[Step 4] Check the asset set (scripts/check_release_assets.py), generate checksums (SHA256)
+        ↓
+[Step 5] Create GitHub Release with:
          - Release notes from CHANGELOG
-         - Binary attachments
+         - Binary attachments, and DEB / RPM for stable versions
          - Checksum file
          - SBOM (fds-X.Y.Z-sbom.cdx.json)
         ↓
-[Step 5] winget / homebrew update (manual, Phase 3)
+[Step 6] winget / homebrew update (manual, Phase 3)
 ```
 
 ### 2.2 Binary Build Matrix
@@ -119,10 +123,8 @@ Tag pushed (e.g., v0.8.0)
 strategy:
   matrix:
     include:
-      # Linux x86_64
-      - os: ubuntu-latest
-        target: x86_64-unknown-linux-gnu
-        artifact_name: fds
+      # Linux x86_64 is a separate job (build-linux) in a rockylinux/rockylinux:9
+      # container, so that the binary needs glibc 2.34 or older
       
       # macOS (Intel)
       - os: macos-latest
@@ -202,7 +204,9 @@ brew install tsucky230/tap/fds
 
 ### 3.4 Linux Distributions
 
-**Status**: ❌ Not registered
+**Status**: DEB / RPM files on GitHub Releases from 0.8.2 (see `PACKAGE_MANAGER_GUIDE.md`); ❌ not in any distribution repository
+
+**ABI policy**: x86_64 only. The Linux binary is built on glibc 2.34 (Rocky Linux 9), so it runs on glibc 2.34 or later; Debian 11, Ubuntu 20.04 and RHEL 8 are not supported.
 
 **Potential Targets**:
 - **Arch Linux** (AUR - Arch User Repository)
@@ -321,7 +325,7 @@ git push origin v0.8.0
 - [ ] CI validates version consistency
 
 **Phase 2 Complete** when:
-- [ ] Binaries build for 5 targets
+- [ ] Binaries build for 5 targets, and DEB / RPM for Linux x86_64
 - [ ] GitHub Release created with all artifacts
 - [ ] Checksums generated and verified
 

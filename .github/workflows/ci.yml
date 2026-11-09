@@ -51,3 +51,16 @@ jobs:
             exit 1
           fi
           echo "✓ Headless requirement verified"
+
+  # Scripts that gate the release workflow (glibc floor, release assets, Linux package checks)
+  release-scripts:
+    name: Test Release Scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test Python Scripts
+        run: pipx run --spec pytest==9.2.0 pytest -q -p no:cacheprovider scripts/tests
+
+      - name: Check Shell Script
+        run: shellcheck scripts/verify-linux-package.sh

@@ -30,6 +30,32 @@ brew install tsucky230/tap/fds
 
 [tsucky230/homebrew-tap](https://github.com/tsucky230/homebrew-tap) の formula がタグのソースからビルドするので、初回は数分かかります。
 
+### Linux のパッケージ（DEB / RPM）
+
+0.8.2 から、[GitHub Releases](https://github.com/tsucky230/fds/releases) の各版に x86_64 用の DEB と RPM を付けています。Debian 12 / 13、Ubuntu 22.04 / 24.04、Fedora 45、Rocky Linux 9 で動作を確かめています。glibc 2.34 以上が必要です。プレリリース版にはパッケージがありません。
+
+同じ版のパッケージとチェックサム一覧をダウンロードし、ダウンロードしたファイルを確かめます。
+
+```bash
+sha256sum -c --ignore-missing fds-X.Y.Z-checksums.sha256
+```
+
+Debian / Ubuntu:
+
+```bash
+sudo apt install ./fds_X.Y.Z-1_amd64.deb
+```
+
+Fedora / Rocky Linux:
+
+```bash
+sudo dnf install ./fds-X.Y.Z-1.x86_64.rpm
+```
+
+- 更新: パッケージのリポジトリには登録していないため、`apt upgrade` や `dnf upgrade` では更新されません。新しい版をダウンロードし、同じ手順で入れてください。
+- 削除: `sudo apt remove fds` または `sudo dnf remove fds`。`~/.config/fds` の設定は残ります。
+- チェックサムで確かめられるのは、ダウンロードが壊れていないことです。パッケージには署名していません。
+
 ### ソースから
 
 Rust（stable）が必要です。リポジトリのルートで次を実行すると、`~/.cargo/bin/fds` にインストールされます。
