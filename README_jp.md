@@ -3,10 +3,8 @@
 [English](README.md) | 日本語 | 🌐 [ウェブサイト](https://tsucky230.github.io/fds/ja/)
 
 キーボード操作を中心にした、軽量・高速なTUIファイルマネージャーです。
-FD、FDclone、FileMente、Mielなどのファイラーが持っていた「考えるより先に操作できる軽快さ」を、
+FD、FDclone、FILMTN（フィルメンテ）、Miel、Midnight Commander（mc）などのファイラーが持っていた「考えるより先に操作できる軽快さ」を、
 Unicode・SSH・現代のターミナル環境向けに作り直しています（既存製品の移植ではありません）。
-
-現在は Phase 4（Supporter Infrastructure）までを実装しています。コピー・移動・削除（ゴミ箱も可）・名前変更・新規フォルダ作成・検索・外部エディタでの編集に加え、ZIP・tar系の閲覧・作成・展開ができます。Pack（外部コマンド）で表示を追加できます。0.5.0 からは、一覧の右にカーソル位置の項目のプレビュー（テキスト・フォルダ・Hex・画像）が出ます。
 
 ## 特徴
 
@@ -21,6 +19,12 @@ Unicode・SSH・現代のターミナル環境向けに作り直しています�
 - **terminalを壊さない**: 正常終了・エラー・panic・signal・SSH切断のどの場合もterminalの状態を元に戻します
 
 ## インストール
+
+### WinGet（Windows）
+
+```powershell
+winget install --id QraftNodeKyoto.fds --exact
+```
 
 ### Homebrew（macOS / Linux）
 

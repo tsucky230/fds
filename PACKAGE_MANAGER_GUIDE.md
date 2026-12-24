@@ -207,7 +207,7 @@ package() {
 
 ### Current (v0.8.1)
 - Homebrew: tap only (`brew install tsucky230/tap/fds`), built from source; not in homebrew-core. The tap formula is still at v0.8.0; 0.8.1 changes only the Windows binaries
-- winget: submitted ([microsoft/winget-pkgs#468247](https://github.com/microsoft/winget-pkgs/pull/468247)), waiting for review
+- winget: available as `QraftNodeKyoto.fds` ([microsoft/winget-pkgs#468247](https://github.com/microsoft/winget-pkgs/pull/468247))
 - Not on crates.io (the name `fds` belongs to an unrelated project); use `cargo install --git https://github.com/tsucky230/fds --locked` or the GitHub Release binaries
 
 ### Future (v1.0.0+)

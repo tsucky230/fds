@@ -15,6 +15,12 @@ A fast, keyboard-driven file manager for terminal environments. Recreates the "r
 
 ### Installation
 
+WinGet (Windows):
+
+```powershell
+winget install --id QraftNodeKyoto.fds --exact
+```
+
 Homebrew (macOS / Linux):
 
 ```bash
@@ -58,19 +64,15 @@ fds --help    # usage & key list
 - **[Key List](https://github.com/tsucky230/fds#key-list)** — Keyboard shortcuts
 - **[Configuration](https://github.com/tsucky230/fds#configuration)** — Settings & customization
 
+[Privacy Policy](privacy/)
+
 ## 🤝 Community
 
 - 💬 [GitHub Discussions](https://github.com/tsucky230/fds/discussions)
 - 🐛 [Report Issues](https://github.com/tsucky230/fds/issues)
 - ☕ [GitHub Sponsors](https://github.com/sponsors/tsucky230)
 
-## 📋 Current Status
-
-**Phase 4: Supporter Infrastructure**
-
-Implemented: Copy, Move, Delete (with trash), Rename, New Folder, Search, Archive (ZIP/tar), Preview
-
-### Supported Platforms
+## Supported Platforms
 
 - **OS**: Windows, macOS, Linux
 - **Environments**: Local terminal, SSH, tmux, headless

@@ -149,7 +149,8 @@
                     <thead><tr><th>Your system</th><th>How to install</th></tr></thead>
                     <tbody>
                 <tr><th>Windows</th><td><code>winget install --id QraftNodeKyoto.fds --exact</code></td></tr>
-                <tr><th>macOS / Linux</th><td><code>brew install tsucky230/tap/fds</code> (Homebrew builds FDS from source, so the first install takes a few minutes)</td></tr>
+                <tr><th>macOS</th><td><code>brew install tsucky230/tap/fds</code> (Homebrew builds FDS from source, so the first install takes a few minutes)</td></tr>
+                <tr><th>Linux</th><td>From version 0.8.2, download the DEB or RPM package (x86_64) from <a href="https://github.com/tsucky230/fds/releases" target="_blank">GitHub Releases</a>. On Debian / Ubuntu run <code>sudo apt install ./fds_X.Y.Z-1_amd64.deb</code>; on Fedora / Rocky Linux run <code>sudo dnf install ./fds-X.Y.Z-1.x86_64.rpm</code>. They need glibc 2.34 or later. Homebrew (<code>brew install tsucky230/tap/fds</code>) also works on Linux.</td></tr>
                 <tr><th>Other ways</th><td>Building from source (it needs Rust) is described in the <a href="https://github.com/tsucky230/fds#installation" target="_blank">README</a>.</td></tr>
                     </tbody>
                 </table>
@@ -158,7 +159,7 @@
 
             <div class="section">
                 <h2>English or Japanese</h2>
-                <p>FDS follows the language of your operating system, and uses English when it has no matching language. To fix the language, add these lines to the configuration file (on Windows <code>%APPDATA%\fds\config.toml</code>; on Linux and macOS <code>~/.config/fds/config.toml</code>). Use <code>"ja"</code> for Japanese. The Japanese screens are on the <a href="../ja/">Japanese page</a>.</p>
+                <p>FDS follows the language of your operating system, and uses English when it has no matching language. To fix the language, add these lines to the configuration file (on Windows <code>%APPDATA%\fds\config.toml</code>; on Linux and macOS <code>~/.config/fds/config.toml</code>). Use <code>"ja"</code> for Japanese. The Japanese screens are on the <a href="ja/">Japanese page</a>.</p>
                 <pre>[ui]
 language = &quot;en&quot;</pre>
             </div>

@@ -3,9 +3,7 @@
 English | [日本語](README_jp.md) | 🌐 [Website](https://tsucky230.github.io/fds/)
 
 A lightweight, fast TUI file manager focused on keyboard operation.
-It recreates the "responsiveness that lets you act before you think" of file managers such as FD, FDclone, FileMente, and Miel, rebuilt for Unicode, SSH, and modern terminal environments (it is not a port of existing products).
-
-Currently, implementation reaches Phase 4 (Supporter Infrastructure). It supports copy, move, delete (including trash), rename, new folder creation, search, editing with external editor, and viewing/creating/extracting ZIP and tar archives. You can add display via Pack (external command). Since version 0.5.0, a preview (text, folder, hex, image) of the cursor entry appears on the right side of the list.
+It recreates the "responsiveness that lets you act before you think" of file managers such as FD, FDclone, FILMTN, Miel, and Midnight Commander (mc), rebuilt for Unicode, SSH, and modern terminal environments (it is not a port of existing products).
 
 ## Features
 
@@ -20,6 +18,12 @@ Currently, implementation reaches Phase 4 (Supporter Infrastructure). It suppo
 - **Terminal-safe**: The terminal state is restored on normal exit, error, panic, signal, or SSH disconnect
 
 ## Installation
+
+### WinGet (Windows)
+
+```powershell
+winget install --id QraftNodeKyoto.fds --exact
+```
 
 ### Homebrew (macOS / Linux)
 
