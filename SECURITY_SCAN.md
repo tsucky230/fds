@@ -1,108 +1,63 @@
 # Security Scan Report
 
-**Date**: 2026-11-01  
-**Tool**: Grype v0.121.0  
-**SBOM**: sbom/fds.cdx.json  
-**Status**: ⚠️ VULNERABILITIES DETECTED
+**Date**: 2026-12-25  
+**Scanned version**: 0.8.1 (`Cargo.lock`, 316 crates)  
+**Tools**: Grype 0.124.0 on `sbom/fds.cdx.json`; cargo-audit 0.23.0 (RustSec advisory database, 1691 advisories) on `Cargo.lock`  
+**Status**: ⚠️ 3 known vulnerabilities in dependencies (none known to be reachable), plus 6 warnings
 
 ---
 
 ## Executive Summary
 
-The FDS project dependency scan using Grype revealed **5 vulnerabilities**, all in the `zip` crate (v8.6.0):
-- **1 Critical** severity
-- **3 High** severity  
-- **1 Medium** severity
+- **Grype** finds no vulnerabilities in the SBOM.
+- **cargo-audit** finds 3 vulnerabilities and 6 warnings. Grype does not report them because they are RustSec advisories without a matching GitHub advisory.
+- The `zip` crate, which was the only finding of the 2026-11-01 scan, is fixed: `Cargo.toml` requires 9.0.5 and `Cargo.lock` has 9.2.0.
+- The 3 vulnerabilities are fixed in newer releases of the crates. They are not updated in 0.8.1.
 
-**All vulnerabilities can be resolved by upgrading the `zip` crate to v9.0.5 or later.**
-
----
-
-## Detailed Findings
-
-### Affected Package
-
-| Field | Value |
-|-------|-------|
-| Name | zip |
-| Current Version | 8.6.0 |
-| Recommended Version | 9.0.5 or later |
-| Type | rust-crate |
-
-### Vulnerability Details
-
-#### 1. GHSA-m665-v7pm-7grj (CRITICAL)
-- **Severity**: Critical  
-- **Fixed In**: 9.0.5
-- **EPSS Score**: 0.3% (25th percentile)
-- **Risk Level**: 0.3
-- **Impact**: Archive path traversal vulnerability in zip crate
-
-#### 2. GHSA-q7v9-x93c-xqv3 (HIGH)
-- **Severity**: High
-- **Fixed In**: 9.0.0
-- **EPSS Score**: 0.5% (39th percentile)
-- **Risk Level**: 0.3
-
-#### 3. GHSA-hjqx-j4rw-g7xv (HIGH)
-- **Severity**: High
-- **Fixed In**: 9.0.0
-- **EPSS Score**: 0.4% (37th percentile)
-- **Risk Level**: 0.3
-
-#### 4. GHSA-9hj8-73fh-9963 (HIGH)
-- **Severity**: High
-- **Fixed In**: 9.0.0
-- **EPSS Score**: 0.4% (28th percentile)
-- **Risk Level**: 0.3
-
-#### 5. GHSA-8hxf-qr8p-62x4 (MEDIUM)
-- **Severity**: Medium
-- **Fixed In**: 9.0.0
-- **EPSS Score**: 0.2% (4th percentile)
-- **Risk Level**: < 0.1
+Run the scans again before each release: new advisories appear between releases.
 
 ---
 
-## Remediation
+## Findings
 
-### Recommended Action
+### Vulnerabilities (cargo-audit)
 
-Update `Cargo.toml`:
+| Crate (version) | Advisory | Severity | Fixed in | How FDS uses it | Likely impact |
+|---|---|---|---|---|---|
+| pulldown-cmark 0.13.4 | RUSTSEC-2026-0414: exponential event growth with `ENABLE_WIKILINKS` | 7.5 (high) | 0.13.5 | Direct dependency, Markdown preview | Only when the `ENABLE_WIKILINKS` option is on. FDS does not use that option (no match in `src`), so it is probably not reachable. Not verified by running a crafted file |
+| pulldown-cmark 0.13.4 | RUSTSEC-2026-0433: quadratic parsing of nested image wikilinks with `ENABLE_WIKILINKS` | 7.5 (high) | 0.13.6 | Same as above | Same as above |
+| curve25519-dalek 5.0.0 | RUSTSEC-2026-0620: scalar multiplication arithmetic bug in the AVX-512 backend | Not rated | 5.1.0 | Through `ed25519-dalek` 3.0.0, which checks the Supporter license signature | Affects only builds and CPUs that use the AVX-512 backend. Whether the shipped binaries use it is not checked |
 
-```toml
-# Before
-zip = "8.6.0"
+### Warnings (cargo-audit)
 
-# After
-zip = "9.0.5"
-```
+| Crate (version) | Kind | Advisory | Fixed in |
+|---|---|---|---|
+| rustix 1.1.5 | unsound (xattr functions with a zero-length buffer) | RUSTSEC-2026-0486 | 1.1.6 |
+| chrono 0.4.44 | unmaintained | RUSTSEC-2026-0543 | No fixed version |
+| pin-project-lite 0.2.17 | yanked | - | Newer release |
+| serde, serde_core, serde_derive 1.0.229 | yanked | - | Newer release |
 
-### Steps to Fix
+A yanked version was withdrawn by its author, usually because of a defect. `cargo update` normally moves to a working release.
 
-1. **Update Cargo.toml**:
+---
+
+## Remediation (not done yet)
+
+1. Update the locked versions. `Cargo.toml` already allows the fixed versions, so only `Cargo.lock` changes. A dry run on 2026-12-25 resolved `curve25519-dalek` 5.1.0, `rustix` 1.1.7, `serde*` 1.0.230 and `pin-project-lite` 0.2.19 without touching `ed25519-dalek`:
    ```bash
-   # Manually edit Cargo.toml or use:
-   cargo update zip -p zip --precise 9.0.5
+   cargo update -p pulldown-cmark -p curve25519-dalek -p rustix@1.1.5 -p serde -p serde_core -p serde_derive -p pin-project-lite
    ```
-
-2. **Verify the update**:
+   `pulldown-cmark` resolves to 0.13.6 in a separate dry run.
+2. Build and test: `cargo test --locked`.
+3. Scan again:
    ```bash
-   cargo tree | grep zip
-   # Should show: zip v9.0.5 or later
-   ```
-
-3. **Re-run security scan**:
-   ```bash
+   cargo audit
    grype sbom:sbom/fds.cdx.json
-   # Should show 0 vulnerabilities
    ```
+4. Commit `Cargo.toml` and `Cargo.lock`. The SBOM workflow regenerates `sbom/fds.cdx.json` after the push.
+5. Add a line under `[Unreleased]` in `CHANGELOG.md` and `CHANGELOG_jp.md`.
 
-4. **Commit changes**:
-   ```bash
-   git add Cargo.toml Cargo.lock
-   git commit -m "chore: upgrade zip crate to 9.0.5 for security fixes"
-   ```
+`chrono` has no fixed version; replacing it is a separate decision.
 
 ---
 
@@ -115,39 +70,16 @@ zip = "9.0.5"
 | LICENSE file | ✓ Present |
 | Source code available | ✓ GitHub |
 | Dependencies listed | ✓ SBOM + NOTICE |
-| License info per dependency | ✓ 314/314 documented |
-| No license violations | ✓ Verified |
-| Security scan performed | ✓ Grype scan complete |
+| License info per dependency | ✓ 315 of 315 SBOM components have a license |
+| Security scan performed | ✓ Grype and cargo-audit, 2026-12-25 |
 
-### Vulnerability Impact on Compliance
-
-The detected vulnerabilities do **not** affect GPL-3.0-only compliance directly. However, they should be addressed as part of responsible software maintenance.
-
----
-
-## Next Steps
-
-1. ✅ Vulnerability detection complete (Grype)
-2. ⏳ Update zip crate to 9.0.5
-3. ⏳ Re-run Grype scan
-4. ⏳ Regenerate SBOM (automatic via CI)
-5. ⏳ Document in CHANGELOG_jp.md
-6. ⏳ Tag security release
+The vulnerabilities above do not affect GPL-3.0-only compliance. They are a maintenance matter.
 
 ---
 
 ## References
 
 - **Grype**: https://github.com/anchore/grype
+- **cargo-audit / RustSec**: https://rustsec.org/
 - **SBOM**: [sbom/fds.cdx.json](sbom/fds.cdx.json)
-- **GitHub Security Advisories**: https://github.com/advisories
-  - [GHSA-m665-v7pm-7grj](https://github.com/advisories/GHSA-m665-v7pm-7grj)
-  - [GHSA-q7v9-x93c-xqv3](https://github.com/advisories/GHSA-q7v9-x93c-xqv3)
-  - [GHSA-hjqx-j4rw-g7xv](https://github.com/advisories/GHSA-hjqx-j4rw-g7xv)
-  - [GHSA-9hj8-73fh-9963](https://github.com/advisories/GHSA-9hj8-73fh-9963)
-  - [GHSA-8hxf-qr8p-62x4](https://github.com/advisories/GHSA-8hxf-qr8p-62x4)
-
----
-
-**Report Generated**: 2026-11-01  
-**Scan Duration**: < 1 minute
+- Advisories: [RUSTSEC-2026-0414](https://rustsec.org/advisories/RUSTSEC-2026-0414.html), [RUSTSEC-2026-0433](https://rustsec.org/advisories/RUSTSEC-2026-0433.html), [RUSTSEC-2026-0620](https://rustsec.org/advisories/RUSTSEC-2026-0620.html), [RUSTSEC-2026-0486](https://rustsec.org/advisories/RUSTSEC-2026-0486.html), [RUSTSEC-2026-0543](https://rustsec.org/advisories/RUSTSEC-2026-0543.html)

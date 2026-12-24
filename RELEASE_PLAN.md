@@ -1,30 +1,30 @@
 # fds Release & Version Management Plan
 
-**Status**: 📋 Planning Phase  
-**Last Updated**: 2026-11-01  
-**Next Version**: 0.8.0 (proposed)
+**Status**: In operation (release pipeline, winget and Homebrew are live)  
+**Last Updated**: 2026-12-25  
+**Latest Release**: 0.8.1  
+**Next Version**: 0.8.2 (adds DEB / RPM packages for Linux x86_64)
 
 ---
 
 ## 📌 Current State
 
 ### Version Inventory
-| File | Current | Status |
+| Item | Current | Status |
 |------|---------|--------|
-| `Cargo.toml` | 0.7.0 | ✅ Single source of truth |
-| `sbom/fds.cdx.json` | 0.7.0 | ✅ Auto-synced via CI |
-| `CHANGELOG.md` | Latest entry for v0.7.0 | ✅ Maintained |
-| `CHANGELOG_jp.md` | Latest entry for v0.7.0 | ✅ Maintained |
-| GitHub Releases | Not published | ❌ **Missing** |
-| Git Tags | Not created | ❌ **Missing** |
-| Package Managers | Not registered | ❌ **Missing** |
+| `Cargo.toml` | 0.8.1 | ✅ Single source of truth |
+| `sbom/fds.cdx.json` | 0.8.1 | ✅ Auto-synced via CI (`sbom.yml`) |
+| `CHANGELOG.md` / `CHANGELOG_jp.md` | Latest release entry 0.8.1; `[Unreleased]` holds the Linux packages | ✅ Maintained |
+| GitHub Releases / Git tags | `v0.8.0`, `v0.8.1` | ✅ Created by `release.yml` |
+| winget | `QraftNodeKyoto.fds` 0.8.1 | ✅ Available |
+| Homebrew | Tap `tsucky230/tap/fds` (formula still at 0.8.0; 0.8.1 changes only the Windows binaries) | ✅ Available |
+| Linux DEB / RPM | In `release.yml`, first published with 0.8.2 | 🚧 Not released yet |
+| crates.io | Not published (the name `fds` belongs to an unrelated project) | — |
 
-### Problems to Solve
-1. **No version check before push** — Risk of version mismatch
-2. **No automated release** — Manual process prone to errors
-3. **No binary distribution** — Only source code available
-4. **No package manager support** — Can't install via `winget`, `homebrew`, `cargo`
-5. **No checksums** — No integrity verification for downloads
+### What is still open
+1. **Release 0.8.2** so that the DEB / RPM packages reach users
+2. **Local pre-push version check** (Phase 1, Option A) is optional; only the CI check (`pre-release-check.yml`) is in place
+3. **Linux distribution repositories** (AUR, PPA, Copr) are not started (see 3.4)
 
 ---
 
@@ -180,11 +180,11 @@ cargo install --git https://github.com/tsucky230/fds --tag v0.8.0 --locked
 
 ### 3.2 Windows Package Manager (`winget`)
 
-**Status**: ❌ Not registered
+**Status**: ✅ Available as `QraftNodeKyoto.fds` (0.8.1, [microsoft/winget-pkgs#468247](https://github.com/microsoft/winget-pkgs/pull/468247)). 0.8.0 was submitted but never merged.
 
 **Registration Process**: see [PACKAGE_MANAGER_GUIDE.md](PACKAGE_MANAGER_GUIDE.md).
-The manifests (multi-file, schema 1.12.0) live in [packaging/winget/0.8.0/](packaging/winget/0.8.0/) and go to
-`manifests/q/QraftNodeKyoto/fds/0.8.0/` in a PR to `microsoft/winget-pkgs`.
+The manifests (multi-file, schema 1.28.0) live in [packaging/winget/0.8.1/](packaging/winget/0.8.1/) and go to
+`manifests/q/QraftNodeKyoto/fds/0.8.1/` in a PR to `microsoft/winget-pkgs`. Each new version needs a new set with the SHA-256 of its Windows zip files.
 
 **User will run**:
 ```bash
@@ -193,7 +193,7 @@ winget install QraftNodeKyoto.fds
 
 ### 3.3 macOS / Linux Homebrew
 
-**Status**: ✅ Available through the tap [tsucky230/homebrew-tap](https://github.com/tsucky230/homebrew-tap) (v0.8.0). Not in `homebrew/core`: a self-submission needs 90 forks, 90 watchers or 225 stars (https://docs.brew.sh/Package-Acceptance-Policy).
+**Status**: ✅ Available through the tap [tsucky230/homebrew-tap](https://github.com/tsucky230/homebrew-tap) (formula at v0.8.0). Not in `homebrew/core`: a self-submission needs 90 forks, 90 watchers or 225 stars (https://docs.brew.sh/Package-Acceptance-Policy).
 
 The formula (`Formula/fds.rb` in the tap) builds the tagged source with `cargo install` (`std_cargo_args`, i.e. `--locked`). Each release only changes its `url` and `sha256`; the tap's CI runs audit, install from source and `fds --version` on macOS and Linux.
 
@@ -321,18 +321,19 @@ git push origin v0.8.0
 ## ✅ Acceptance Criteria
 
 **Phase 1 Complete** when:
-- [ ] Pre-push version check passes
-- [ ] CI validates version consistency
+- [x] CI validates version consistency (`pre-release-check.yml`)
+- [ ] Pre-push version check hook (optional, local; not installed)
 
 **Phase 2 Complete** when:
-- [ ] Binaries build for 5 targets, and DEB / RPM for Linux x86_64
-- [ ] GitHub Release created with all artifacts
-- [ ] Checksums generated and verified
+- [x] Binaries build for 5 targets (Windows x2, macOS x2, Linux x86_64)
+- [x] GitHub Release created with all artifacts (0.8.0, 0.8.1)
+- [x] Checksums generated and verified
+- [ ] DEB / RPM for Linux x86_64 published (first in 0.8.2)
 
 **Phase 3 Complete** when:
-- [ ] `winget install QraftNodeKyoto.fds` works
+- [x] `winget install QraftNodeKyoto.fds` works
 - [x] `brew install tsucky230/tap/fds` works
-- [ ] `cargo install --git https://github.com/tsucky230/fds --locked` works
+- [x] `cargo install --git https://github.com/tsucky230/fds --locked` works (not on crates.io)
 
 ---
 
