@@ -165,12 +165,19 @@ jobs:
 
       - uses: actions/checkout@v4
 
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: x86_64-unknown-linux-gnu
+      # Not dtolnay/rust-toolchain: in this container its first step puts ~/.cargo/bin on
+      # GITHUB_PATH, after which the runner no longer finds `bash` (exit code 127). Install
+      # rustup directly and put cargo on PATH inside the one step that needs it.
+      - name: Install Rust
+        run: |
+          curl --proto '=https' --tlsv1.2 --retry 5 -sSf https://sh.rustup.rs \
+            | sh -s -- -y --profile minimal --default-toolchain stable --target x86_64-unknown-linux-gnu
 
       - name: Build Release Binary
-        run: cargo build --release --locked --target x86_64-unknown-linux-gnu
+        run: |
+          export PATH="$HOME/.cargo/bin:$PATH"
+          rustc --version
+          cargo build --release --locked --target x86_64-unknown-linux-gnu
 
       - name: Check glibc Versions
         run: |
