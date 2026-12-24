@@ -7,12 +7,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-25
+
+This release adds DEB and RPM packages for Linux and updates dependencies that had known security advisories.
+
 ### Added
 - Stable GitHub Releases include a DEB (`fds_X.Y.Z-1_amd64.deb`) and an RPM (`fds-X.Y.Z-1.x86_64.rpm`) for Linux x86_64. Install, upgrade, start and removal are tested on Debian 12 / 13, Ubuntu 22.04 / 24.04, Fedora 45 and Rocky Linux 9. Pre-releases have no packages (`packaging/linux/nfpm.yaml`, `scripts/verify-linux-package.sh`)
 
 ### Changed
 - The Linux binary is built in a Rocky Linux 9 (glibc 2.34) container. Built on Ubuntu 24.04 as before, it printed `weak version 'GLIBC_2.39' not found` on every start on Debian 12, Ubuntu 22.04 and Rocky Linux 9. The release workflow checks that it needs glibc 2.34 or older (`scripts/check_linux_glibc.py`)
 - The release workflow checks that the files to publish are exactly the expected set before it writes the checksums (`scripts/check_release_assets.py`)
+- Updated dependencies with known advisories: `pulldown-cmark` 0.13.4 → 0.13.6 (RUSTSEC-2026-0414, -0433), `curve25519-dalek` 5.0.0 → 5.1.0 (RUSTSEC-2026-0620), `rustix` 1.1.5 → 1.1.7 (RUSTSEC-2026-0486). Yanked `serde`, `serde_core`, `serde_derive` and `pin-project-lite` moved to current releases. `cargo audit` now reports no vulnerabilities; only `chrono` (unmaintained, no fixed version) remains as a warning
 
 ## [0.8.1] - 2026-11-03
 

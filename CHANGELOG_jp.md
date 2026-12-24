@@ -7,12 +7,17 @@
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-25
+
+Linux 用の DEB と RPM を加え、既知の脆弱性がある依存を更新したリリースです。
+
 ### Added
 - Linux x86_64 用の DEB（`fds_X.Y.Z-1_amd64.deb`）と RPM（`fds-X.Y.Z-1.x86_64.rpm`）を、安定版の GitHub Release に付けるようにしました。Debian 12 / 13、Ubuntu 22.04 / 24.04、Fedora 45、Rocky Linux 9 で、導入・更新・起動・削除を確かめています。プレリリース版には付けません（`packaging/linux/nfpm.yaml`、`scripts/verify-linux-package.sh`）
 
 ### Changed
 - Linux のバイナリを Rocky Linux 9（glibc 2.34）のコンテナでビルドするようにしました。これまでの Ubuntu 24.04 でのビルドでは、Debian 12・Ubuntu 22.04・Rocky Linux 9 で起動のたびに `weak version 'GLIBC_2.39' not found` の警告が出ていました。必要な glibc が 2.34 を超えないことをリリースのワークフローで確かめます（`scripts/check_linux_glibc.py`）
 - リリースのワークフローで、公開するファイルの組がちょうど期待どおりかを確かめてからチェックサムを作るようにしました（`scripts/check_release_assets.py`）
+- 既知の脆弱性・警告があった依存を更新しました。`pulldown-cmark` 0.13.4 → 0.13.6（RUSTSEC-2026-0414、-0433）、`curve25519-dalek` 5.0.0 → 5.1.0（RUSTSEC-2026-0620）、`rustix` 1.1.5 → 1.1.7（RUSTSEC-2026-0486）。取り下げ済みだった `serde`・`serde_core`・`serde_derive`・`pin-project-lite` も現行版にしました。`cargo audit` の脆弱性は 0 件になり、警告は `chrono`（保守終了で、修正版なし）だけが残ります
 
 ## [0.8.1] - 2026-11-03
 

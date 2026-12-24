@@ -56,7 +56,14 @@ jobs:
           # Then normalize SBOM by removing auto-generated serialNumber and timestamp
           # to ensure deterministic builds and git-friendly diffs
           VERSION=$(awk -F'"' '/^\[/{p=($0=="[package]")} p && /^version *=/{print $2; exit}' Cargo.toml)
-          jq --arg v "$VERSION" '
+          # Module hashes are computed from the sources on every run (SHA-256 of the files of
+          # the directory, concatenated in byte-wise path order), so they cannot go stale.
+          # fds-ui, fds-cli, fds-archive and fds-i18n are all described by the whole src directory.
+          module_hash() { find "$1" -type f | LC_ALL=C sort | xargs cat | sha256sum | cut -d' ' -f1; }
+          H_SRC=$(module_hash src)
+          H_OPS=$(module_hash src/ops)
+          H_VIEWER=$(module_hash src/viewer)
+          jq --arg v "$VERSION" --arg h_src "$H_SRC" --arg h_ops "$H_OPS" --arg h_viewer "$H_VIEWER" '
             def comp($n; $d; $h; $p): {
               "type": "library",
               "bom-ref": "\($n)-\($v)",
@@ -71,12 +78,12 @@ jobs:
               "externalReferences": [{"type": "vcs", "url": "https://github.com/tsucky230/fds/tree/main/\($p)"}]
             };
             .metadata.component.components += [
-              comp("fds-ops"; "File system operations: check, simple tasks, trash, worker pool, and name resolution"; "24d6d554a21746b036122c10f8bfe666eb7cb6dc41987714712717d1b7f1597d"; "src/ops"),
-              comp("fds-viewer"; "File content viewers: text, hex, image, markdown with encoding detection and rendering"; "5eb6865addf10e69c27cb852672d73c5baa2f5ba463f79faf589958c16d64e4f"; "src/viewer"),
-              comp("fds-ui"; "Terminal UI: panes, widgets, archive view, preview, info display, and input handling"; "973266868f904026b49bea9d21b4efd359e8330ce91a30408aaa42cf5eccfdbd"; "src"),
-              comp("fds-cli"; "Command-line interface: shell command execution, editor integration, and terminal control"; "973266868f904026b49bea9d21b4efd359e8330ce91a30408aaa42cf5eccfdbd"; "src"),
-              comp("fds-archive"; "Archive handling: pack/unpack tar and zip formats with compression support"; "973266868f904026b49bea9d21b4efd359e8330ce91a30408aaa42cf5eccfdbd"; "src"),
-              comp("fds-i18n"; "Internationalization: multi-language support with user overrides"; "973266868f904026b49bea9d21b4efd359e8330ce91a30408aaa42cf5eccfdbd"; "src")
+              comp("fds-ops"; "File system operations: check, simple tasks, trash, worker pool, and name resolution"; $h_ops; "src/ops"),
+              comp("fds-viewer"; "File content viewers: text, hex, image, markdown with encoding detection and rendering"; $h_viewer; "src/viewer"),
+              comp("fds-ui"; "Terminal UI: panes, widgets, archive view, preview, info display, and input handling"; $h_src; "src"),
+              comp("fds-cli"; "Command-line interface: shell command execution, editor integration, and terminal control"; $h_src; "src"),
+              comp("fds-archive"; "Archive handling: pack/unpack tar and zip formats with compression support"; $h_src; "src"),
+              comp("fds-i18n"; "Internationalization: multi-language support with user overrides"; $h_src; "src")
             ] | del(.serialNumber, .metadata.timestamp)' fds.cdx.json > sbom/fds.cdx.json
           rm fds.cdx.json
           

@@ -2,7 +2,7 @@
 
 **Status**: In operation (release pipeline, winget and Homebrew are live)  
 **Last Updated**: 2026-12-25  
-**Latest Release**: 0.8.1  
+**Latest Release**: 0.8.1 (0.8.2 is prepared, not tagged yet)  
 **Next Version**: 0.8.2 (adds DEB / RPM packages for Linux x86_64)
 
 ---
