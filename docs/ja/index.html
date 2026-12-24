@@ -3,196 +3,67 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="FDS - キーボード操作中心の軽量・高速なTUIファイルマネージャー。">
+    <meta name="description" content="FDS - キーボード操作中心の軽量・高速なTUIファイルマネージャー。プレビュー、ビューア、検索、コピー、アーカイブの実際の画面を掲載。">
     <title>FDS - キーボード操作中心のTUIファイルマネージャー</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Hiragino Sans, sans-serif;
-            line-height: 1.6;
-            color: #333;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
+            line-height: 1.7; color: #333;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
+            min-height: 100vh; display: flex; flex-direction: column;
         }
-        
-        header {
-            background: rgba(255, 255, 255, 0.95);
-            padding: 1rem 2rem;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        }
-        
-        header nav {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        
-        header h1 {
-            font-size: 1.8rem;
-            color: #667eea;
-        }
-        
-        header a {
-            color: #667eea;
-            text-decoration: none;
-            margin-left: 1.5rem;
-            font-weight: 500;
-            transition: color 0.3s;
-        }
-        
-        header a:hover {
-            color: #764ba2;
-        }
-        
-        .lang-selector {
-            display: flex;
-            gap: 1rem;
-        }
-        
-        main {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem;
-        }
-        
-        .container {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            max-width: 800px;
-            width: 100%;
-            padding: 3rem;
-        }
-        
-        h2 {
-            color: #667eea;
-            margin-bottom: 1rem;
-            font-size: 2rem;
-        }
-        
-        .tagline {
-            font-size: 1.1rem;
-            color: #666;
-            margin-bottom: 2rem;
-            line-height: 1.8;
-        }
-        
-        .features {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-        }
-        
-        .feature {
-            padding: 1rem;
-            background: #f8f9fa;
-            border-left: 4px solid #667eea;
-            border-radius: 4px;
-        }
-        
-        .feature h3 {
-            color: #667eea;
-            margin-bottom: 0.5rem;
-        }
-        
-        .feature p {
-            color: #666;
-            font-size: 0.95rem;
-        }
-        
-        .cta-buttons {
-            display: flex;
-            gap: 1rem;
-            margin-top: 2rem;
-            flex-wrap: wrap;
-        }
-        
-        .btn {
-            padding: 0.75rem 1.5rem;
-            border: none;
-            border-radius: 6px;
-            font-size: 1rem;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-block;
-            transition: all 0.3s;
-            font-weight: 600;
-        }
-        
-        .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
-        
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
-        }
-        
-        .btn-secondary {
-            background: white;
-            color: #667eea;
-            border: 2px solid #667eea;
-        }
-        
-        .btn-secondary:hover {
-            background: #f8f9fa;
-            transform: translateY(-2px);
-        }
-        
-        footer {
-            background: rgba(255, 255, 255, 0.95);
-            padding: 2rem;
-            text-align: center;
-            color: #666;
-            margin-top: auto;
-            border-top: 1px solid #ddd;
-        }
-        
-        footer a {
-            color: #667eea;
-            text-decoration: none;
-            margin: 0 0.5rem;
-        }
-        
-        footer a:hover {
-            text-decoration: underline;
-        }
-        
+        header { background: rgba(255, 255, 255, 0.95); padding: 1rem 2rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); }
+        header nav { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        header h1 { font-size: 1.8rem; color: #667eea; }
+        header a { color: #667eea; text-decoration: none; margin-left: 1.5rem; font-weight: 500; transition: color 0.3s; }
+        header a:hover { color: #764ba2; }
+        .lang-selector { display: flex; gap: 1rem; }
+        main { flex: 1; display: flex; justify-content: center; padding: 2rem; }
+        .container { background: white; border-radius: 12px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); max-width: 1100px; width: 100%; padding: 3rem; }
+        h2 { color: #667eea; margin-bottom: 1rem; font-size: 2rem; line-height: 1.3; }
+        h3 { color: #4c5bd4; }
+        .section { margin-top: 3.5rem; }
+        .section > h2 { font-size: 1.6rem; padding-bottom: 0.4rem; border-bottom: 2px solid #e6e8fb; }
+        .tagline { font-size: 1.1rem; color: #555; margin-bottom: 1.5rem; line-height: 1.8; }
+        code { background: #f1f2f8; padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.92em; }
+        .install-line { margin: 1.2rem 0; }
+        .install-line code { display: inline-block; padding: 0.5rem 0.8rem; font-size: 1rem; }
+        .cta-buttons { display: flex; gap: 1rem; margin: 1.5rem 0 2rem; flex-wrap: wrap; }
+        .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 6px; font-size: 1rem; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.3s; font-weight: 600; }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4); }
+        .btn-secondary { background: white; color: #667eea; border: 2px solid #667eea; }
+        .btn-secondary:hover { background: #f8f9fa; transform: translateY(-2px); }
+        figure.shot { margin: 1rem 0 0; }
+        figure.shot img { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); background: #1c1c1c; }
+        figure.shot figcaption { margin-top: 0.5rem; font-size: 0.85rem; color: #777; }
+        figure.shot figcaption a { color: #667eea; }
+        .scene { margin-top: 2.5rem; }
+        .scene h3 { font-size: 1.25rem; margin-bottom: 0.4rem; }
+        .scene p { color: #444; max-width: 52rem; }
+        .keys { margin-top: 0.6rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; font-size: 0.92rem; color: #555; }
+        kbd { background: #f1f2f8; border: 1px solid #cfd2ee; border-bottom-width: 2px; border-radius: 4px; padding: 0.05rem 0.4rem; font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.9em; color: #333; }
+        .features { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.2rem; margin-top: 1.2rem; }
+        .feature { padding: 1rem; background: #f8f9fa; border-left: 4px solid #667eea; border-radius: 4px; }
+        .feature h3 { margin-bottom: 0.4rem; font-size: 1.05rem; }
+        .feature p { color: #666; font-size: 0.93rem; }
+        .install-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        .install-table th, .install-table td { text-align: left; padding: 0.6rem 0.8rem; border-bottom: 1px solid #e6e8fb; vertical-align: top; }
+        .install-table th { color: #667eea; width: 11rem; font-weight: 600; }
+        pre { background: #1c1c1c; color: #d4d4d4; padding: 0.9rem 1.1rem; border-radius: 8px; overflow-x: auto; margin-top: 0.8rem; font-size: 0.92rem; }
+        footer { background: rgba(255, 255, 255, 0.95); padding: 2rem; text-align: center; color: #666; margin-top: auto; border-top: 1px solid #ddd; }
+        footer a { color: #667eea; text-decoration: none; margin: 0 0.5rem; }
+        footer a:hover { text-decoration: underline; }
+        @media (max-width: 900px) { .features { grid-template-columns: 1fr 1fr; } }
         @media (max-width: 600px) {
-            .container {
-                padding: 2rem 1.5rem;
-            }
-            
-            h2 {
-                font-size: 1.5rem;
-            }
-            
-            .features {
-                grid-template-columns: 1fr;
-            }
-            
-            header nav {
-                flex-direction: column;
-                gap: 1rem;
-            }
-            
-            .lang-selector {
-                width: 100%;
-                justify-content: center;
-            }
+            main { padding: 1rem; }
+            .container { padding: 1.5rem 1.1rem; }
+            h2 { font-size: 1.5rem; }
+            .features { grid-template-columns: 1fr; }
+            header nav { flex-direction: column; gap: 1rem; }
+            .lang-selector { width: 100%; justify-content: center; }
+            .install-table th { width: 7rem; }
         }
     </style>
 </head>
@@ -207,60 +78,98 @@
             </div>
         </nav>
     </header>
-    
+
     <main>
         <div class="container">
-            <h2>⌨️ FDS</h2>
-            <p class="tagline">
-                キーボード操作を中心にした、軽量・高速なTUIファイルマネージャーです。<br>
-                「考えるより先に操作できる軽快さ」を、現代のターミナル環境向けに作り直しています。
-            </p>
-            
-            <div class="features">
-                <div class="feature">
-                    <h3>⌨️ キーボード中心</h3>
-                    <p>すべての操作がキーボードで完結。ファンクションキーが使えない環境にも対応。</p>
-                </div>
-                <div class="feature">
-                    <h3>🚀 軽量・高速</h3>
-                    <p>最小限のリソース使用。どのターミナルでも即座に反応します。</p>
-                </div>
-                <div class="feature">
-                    <h3>🌍 SSH・Headless対応</h3>
-                    <p>リモートサーバーやターミナル環境でもそのまま動きます。</p>
-                </div>
-                <div class="feature">
-                    <h3>📦 アーカイブ機能</h3>
-                    <p>ZIP、tar、tar.gz、tgzの閲覧・作成・展開が組み込まれています。</p>
-                </div>
-                <div class="feature">
-                    <h3>👁️ ユニバーサルビューア</h3>
-                    <p>テキスト、Markdown、16進、画像を自動判定で表示。</p>
-                </div>
-                <div class="feature">
-                    <h3>🔒 信頼性</h3>
-                    <p>安全なファイル操作。エラーハンドリングも充実。</p>
+            <h2>⌨️ FDS: キーボードだけで動かす、ターミナルのファイルマネージャー</h2>
+            <p class="tagline">FDS は、ターミナルの中で動くファイルマネージャーです。FD や Midnight Commander（昔からある、キーボードで操作するファイルマネージャー）に倣い、すべての操作をキーボードで行います。SSH でサーバーを触る人や、マウスよりキーボードが好きな人に向いています。Windows・macOS・Linux で動き、デスクトップのないサーバーでも SSH 越しに同じ操作で使えます。F5 や F6 などのファンクションキーには、コピーなら <kbd>c</kbd> のように文字キーの代わりがあるので、ファンクションキーのない端末でも使えます。FDS は無料のオープンソース（GPL-3.0-only）で、このページで紹介する機能はすべて含まれます。支援は任意です。</p>
+            <p class="install-line">WindowsではWinGetでインストールできます: <code>winget install --id QraftNodeKyoto.fds --exact</code></p>
+            <div class="cta-buttons">
+                <a href="#install" class="btn btn-primary">📥 インストール</a>
+                <a href="https://github.com/tsucky230/fds?tab=readme-ov-file#%E4%BD%BF%E3%81%84%E6%96%B9" target="_blank" class="btn btn-secondary">📖 ドキュメント</a>
+                <a href="https://github.com/tsucky230/fds" target="_blank" class="btn btn-secondary">⭐ GitHub</a>
+            </div>
+            <figure class="shot"><img src="../img/ja-list.svg" width="1288" height="740" alt="選んだファイルのプレビュー付きファイル一覧" loading="lazy"><figcaption>選んだファイルのプレビュー付きファイル一覧. <a href="../img/ja-list.svg" target="_blank">原寸で開く</a></figcaption></figure>
+            <div class="scene">
+                <h3>プレビューを見ながら選ぶ</h3>
+                <p>これがメイン画面です。左が一覧で、右には、カーソル位置のファイルの中身が出ます。テキスト、Markdown、フォルダの中身、画像（PNG/JPEG）に対応しています。下の「情報欄」にはサイズと日時が出ます。</p>
+                <div class="keys"><span><kbd>↑ ↓</kbd> / <kbd>j k</kbd> 移動</span> <span><kbd>Enter</kbd> フォルダに入る・ファイルを表示</span> <span><kbd>P</kbd> プレビューの表示切替</span> <span><kbd>i</kbd> 情報欄の表示切替</span></div>
+            </div>
+
+            <div class="section">
+                <h2>画面で見る FDS</h2>
+                <p class="tagline">ここからは、日常の操作をあと5つ、実際の画面で紹介します。このページの画像はすべて、Windows 上のターミナルで動かした FDS 0.8.1 で、表示言語は日本語です。どの画像もベクター画像なので、拡大しても文字がぼやけません。</p>
+            <section class="scene">
+                <h3>FDS から出ずに中身を読む</h3>
+                <p>ファイルで Enter か F3 を押すと、FDS の中で全画面のビューアが開きます。Markdown は整形して表示され、テキスト・16進（中身を数値で見る表示）・画像（PNG/JPEG）にも対応します。Shift_JIS などの文字コードは自動で判定します。判定が外れたときは E で選び直せます。</p>
+                <figure class="shot"><img src="../img/ja-viewer.svg" width="1288" height="740" alt="Markdown ファイルを表示するビューア" loading="lazy"><figcaption>Markdown ファイルを表示するビューア. <a href="../img/ja-viewer.svg" target="_blank">原寸で開く</a></figcaption></figure>
+                <div class="keys"><span><kbd>F3</kbd> / <kbd>v</kbd> 表示</span> <span><kbd>Tab</kbd> 同じファイルを別の方式で表示（Markdown・テキスト・16進）</span> <span><kbd>w</kbd> 折り返し</span> <span><kbd>E</kbd> 文字コードの切替</span> <span><kbd>Esc</kbd> 戻る</span></div>
+            </section>
+            <section class="scene">
+                <h3>入力しながら探す</h3>
+                <p><kbd>/</kbd> を押して打ち始めると、いま開いているフォルダの中で、名前が一致するファイルやフォルダへカーソルが移ります。Enter でその位置に決め、Esc で元の位置へ戻ります。</p>
+                <figure class="shot"><img src="../img/ja-search.svg" width="1288" height="740" alt="入力しながら移動する検索" loading="lazy"><figcaption>入力しながら移動する検索. <a href="../img/ja-search.svg" target="_blank">原寸で開く</a></figcaption></figure>
+                <div class="keys"><span><kbd>/</kbd> 検索</span> <span><kbd>Enter</kbd> 位置を決める</span> <span><kbd>Esc</kbd> 取り消し</span></div>
+            </section>
+            <section class="scene">
+                <h3>何を・どこへコピーするかが一目で分かる</h3>
+                <p>F5 を押すと、上に「何をコピーするか」と「貼り付け先」の帯が出ます。貼り付け先のフォルダへ移動し、[ここにコピー] の行で Enter を押します。Esc で中止できます。コピーは一時的な名前で書き込んでから名前を確定するので、途中で失敗しても壊れたファイルは残りません。</p>
+                <figure class="shot"><img src="../img/ja-copy.svg" width="1288" height="740" alt="コピー先のフォルダを選ぶ画面" loading="lazy"><figcaption>コピー先のフォルダを選ぶ画面. <a href="../img/ja-copy.svg" target="_blank">原寸で開く</a></figcaption></figure>
+                <div class="keys"><span><kbd>F5</kbd> / <kbd>c</kbd> コピー</span> <span><kbd>F6</kbd> / <kbd>m</kbd> 移動</span> <span><kbd>Enter</kbd> フォルダに入る・[ここにコピー] で決定</span> <span><kbd>Esc</kbd> 中止</span></div>
+            </section>
+            <section class="scene">
+                <h3>ZIP や tar をフォルダのように開く</h3>
+                <p>ZIP・tar・tar.gz・tgz のファイルで Enter を押すと、展開せずに中身を階層のまま見られます。<kbd>u</kbd> で新しいフォルダへ展開できます。アーカイブを作るときは、<kbd>Space</kbd> でファイルに印を付けて <kbd>p</kbd> を押します。入力する名前の拡張子（backup.zip、backup.tar.gz など）が形式になります。zip や tar のコマンドが入っていなくても使えます。</p>
+                <figure class="shot"><img src="../img/ja-archive.svg" width="1288" height="740" alt="ZIP の中身を階層のまま開いた画面" loading="lazy"><figcaption>ZIP の中身を階層のまま開いた画面. <a href="../img/ja-archive.svg" target="_blank">原寸で開く</a></figcaption></figure>
+                <div class="keys"><span><kbd>Enter</kbd> 開く</span> <span><kbd>Backspace</kbd> ひとつ上へ</span> <span><kbd>u</kbd> 展開</span> <span><kbd>Space</kbd> ファイルに印を付ける</span> <span><kbd>p</kbd> アーカイブを作る</span> <span><kbd>Esc</kbd> 閉じる</span></div>
+            </section>
+            <section class="scene">
+                <h3>キーを忘れたら F1</h3>
+                <p>キー一覧が1キーで開きます。ファンクションキーのない端末のために、文字キーの代わりがあります。F3 / <kbd>v</kbd> 表示、F4 / <kbd>e</kbd> 編集（外部のエディタで開きます）、F5 / <kbd>c</kbd> コピー、F6 / <kbd>m</kbd> 移動、F7 / <kbd>n</kbd> 新規フォルダ、F8 / <kbd>d</kbd> 削除、F10 / <kbd>q</kbd> 終了です。</p>
+                <figure class="shot"><img src="../img/ja-help.svg" width="1288" height="740" alt="キー一覧（F1）" loading="lazy"><figcaption>キー一覧（F1）. <a href="../img/ja-help.svg" target="_blank">原寸で開く</a></figcaption></figure>
+                <div class="keys"><span><kbd>F1</kbd> / <kbd>?</kbd> キー一覧</span></div>
+            </section>
+            </div>
+
+            <div class="section">
+                <h2>FDS の特長</h2>
+                <div class="features">
+                <div class="feature"><h3>⌨️ キーボード中心</h3><p>すべての操作をキーボードで行えます。ファンクションキーのない端末でも使えます。</p></div>
+                <div class="feature"><h3>🚀 単体で動くプログラム</h3><p>Rust で書かれた単体のプログラムです。デスクトップ環境も追加の道具も要りません。</p></div>
+                <div class="feature"><h3>🌍 SSH・サーバー対応</h3><p>デスクトップのないリモートサーバー（X11 や Wayland なし）でも、そのまま動きます。</p></div>
+                <div class="feature"><h3>📦 アーカイブ</h3><p>ZIP、tar、tar.gz、tgz の閲覧・作成・展開が組み込まれています。</p></div>
+                <div class="feature"><h3>👁️ 内蔵ビューア</h3><p>テキスト、Markdown、16進、画像を表示します。文字コードは自動で判定します。</p></div>
+                <div class="feature"><h3>🔒 ファイルを大切に扱う</h3><p>コピーは一時的な名前で書き込み、最後に名前を確定します。移動は、コピーが成功してから元を削除します。削除は先に確認を求めます（既定では完全に消し、設定でゴミ箱へ送ることもできます）。</p></div>
                 </div>
             </div>
-            
-            <div class="cta-buttons">
-                <a href="https://github.com/tsucky230/fds?tab=readme-ov-file#%E4%BD%BF%E3%81%84%E6%96%B9" target="_blank" class="btn btn-primary">
-                    📥 インストール
-                </a>
-                <a href="https://github.com/tsucky230/fds?tab=readme-ov-file#%E4%BD%BF%E3%81%84%E6%96%B9" target="_blank" class="btn btn-secondary">
-                    📖 ドキュメント
-                </a>
-                <a href="https://github.com/tsucky230/fds" target="_blank" class="btn btn-secondary">
-                    ⭐ GitHub
-                </a>
+
+            <div class="section" id="install">
+                <h2>インストール</h2>
+                <table class="install-table">
+                    <thead><tr><th>お使いの環境</th><th>インストール方法</th></tr></thead>
+                    <tbody>
+                <tr><th>Windows</th><td><code>winget install --id QraftNodeKyoto.fds --exact</code></td></tr>
+                <tr><th>macOS / Linux</th><td><code>brew install tsucky230/tap/fds</code>（Homebrew がソースから FDS をビルドするため、初回は数分かかります）</td></tr>
+                <tr><th>そのほかの方法</th><td>ソースからのビルド（Rust が必要です）は <a href="https://github.com/tsucky230/fds?tab=readme-ov-file#%E4%BD%BF%E3%81%84%E6%96%B9" target="_blank">README</a> に書かれています。</td></tr>
+                    </tbody>
+                </table>
+                <p style="margin-top: 1rem;">インストールしたら、ターミナルで <code>fds</code> と入力すると、いまのフォルダで起動します。別のフォルダで始めるときは <code>fds C:\path\to\folder</code> のように指定します。起動後は <kbd>F1</kbd> でいつでもキー一覧を見られます。</p>
+            </div>
+
+            <div class="section">
+                <h2>英語・日本語の切り替え</h2>
+                <p>FDS は OS の言語に合わせて表示します。該当する言語がないときは英語になります。言語を固定するには、設定ファイル（Windows は <code>%APPDATA%\fds\config.toml</code>、Linux・macOS は <code>~/.config/fds/config.toml</code>）に次の行を書きます。英語にするときは <code>"en"</code> にします。英語の画面は<a href="../">英語のページ</a>で見られます。</p>
+                <pre>[ui]
+language = &quot;ja&quot;</pre>
             </div>
         </div>
     </main>
-    
+
     <footer>
         <p>
             作成者: <a href="https://github.com/tsucky230" target="_blank">@tsucky230</a>
             | <a href="https://github.com/tsucky230/fds/blob/main/LICENSE">GPL-3.0-only ライセンス</a>
+            | <a href="../privacy/">プライバシーポリシー</a>
             | <a href="https://github.com/sponsors/tsucky230">支援する</a>
         </p>
         <p style="margin-top: 1rem; font-size: 0.9rem;">
