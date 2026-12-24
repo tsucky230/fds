@@ -530,17 +530,20 @@ fn the_current_shell_follows_the_os() {
 // --- The real shell of this OS ---
 
 fn echo() -> PathBuf {
+    // Newer Cargo keeps test binaries in `target/<profile>/build/<package>/<hash>/`, older
+    // ones in `target/<profile>/deps/`: look for `examples/` in every parent of the test binary.
     let exe = std::env::current_exe().unwrap();
-    let dir = exe.parent().unwrap().parent().unwrap();
-    let path = dir
-        .join("examples")
-        .join(format!("provider_echo{}", std::env::consts::EXE_SUFFIX));
-    assert!(
-        path.is_file(),
-        "{} is missing: run the whole `cargo test` (it builds examples) or `cargo build --example provider_echo`",
-        path.display()
-    );
-    path
+    let name = format!("provider_echo{}", std::env::consts::EXE_SUFFIX);
+    exe.ancestors()
+        .skip(1)
+        .map(|dir| dir.join("examples").join(&name))
+        .find(|path| path.is_file())
+        .unwrap_or_else(|| {
+            panic!(
+                "{name} is missing below {}: run the whole `cargo test` (it builds examples) or `cargo build --example provider_echo`",
+                exe.display()
+            )
+        })
 }
 
 /// The fixture as the first word of a line, quoted for the current shell.

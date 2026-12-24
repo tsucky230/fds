@@ -19,7 +19,8 @@ Linux 用の DEB と RPM を加え、既知の脆弱性がある依存を更新�
 - リリースのワークフローで、公開するファイルの組がちょうど期待どおりかを確かめてからチェックサムを作るようにしました（`scripts/check_release_assets.py`）
 - 既知の脆弱性・警告があった依存を更新しました。`pulldown-cmark` 0.13.4 → 0.13.6（RUSTSEC-2026-0414、-0433）、`curve25519-dalek` 5.0.0 → 5.1.0（RUSTSEC-2026-0620）、`rustix` 1.1.5 → 1.1.7（RUSTSEC-2026-0486）。取り下げ済みだった `serde`・`serde_core`・`serde_derive`・`pin-project-lite` も現行版にしました。`cargo audit` の脆弱性は 0 件になり、警告は `chrono`（保守終了で、修正版なし）だけが残ります
 
-## [0.8.1] - 2026-11-03
+### Fixed
+- `provider_echo`（テスト用のサンプルプログラム）を起動するテストを直しました。Rust 1.101（Cargo のビルド先の配置が変わった版）では、このプログラムを見つけられず、全 OS で失敗してリリースのワークフローが止まっていました。テスト実行ファイルの上の階層を順にたどって探します（`tests/external_provider.rs`、`tests/shell_cmd.rs`）
 
 Windows のバイナリが、素の Windows でも動くようにしたリリースです。
 

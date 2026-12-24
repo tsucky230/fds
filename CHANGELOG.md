@@ -19,6 +19,9 @@ This release adds DEB and RPM packages for Linux and updates dependencies that h
 - The release workflow checks that the files to publish are exactly the expected set before it writes the checksums (`scripts/check_release_assets.py`)
 - Updated dependencies with known advisories: `pulldown-cmark` 0.13.4 → 0.13.6 (RUSTSEC-2026-0414, -0433), `curve25519-dalek` 5.0.0 → 5.1.0 (RUSTSEC-2026-0620), `rustix` 1.1.5 → 1.1.7 (RUSTSEC-2026-0486). Yanked `serde`, `serde_core`, `serde_derive` and `pin-project-lite` moved to current releases. `cargo audit` now reports no vulnerabilities; only `chrono` (unmaintained, no fixed version) remains as a warning
 
+### Fixed
+- Fixed the tests that start the `provider_echo` example program. With Rust 1.101 (a new Cargo build layout) they could not find it and failed on every platform, which stopped the release workflow. They now search the parent folders of the test binary (`tests/external_provider.rs`, `tests/shell_cmd.rs`)
+
 ## [0.8.1] - 2026-11-03
 
 This release makes the Windows binaries run on a clean Windows.
