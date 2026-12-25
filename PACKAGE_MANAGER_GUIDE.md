@@ -21,15 +21,15 @@ After the GitHub Release is created, copy the previous version's manifests and u
 - `QraftNodeKyoto.fds.locale.en-US.yaml` (`ManifestType: defaultLocale`)
 - `QraftNodeKyoto.fds.installer.yaml` (`ManifestType: installer`, `InstallerType: portable`, `Commands: [fds]`)
 
-See [packaging/winget/0.8.1/](packaging/winget/0.8.1/) for the current set. The 0.8.0 set was submitted but never merged.
+See [packaging/winget/0.8.2/](packaging/winget/0.8.2/) for the current set. The 0.8.0 set was submitted but never merged; 0.8.1 and 0.8.2 were merged.
 
 The winget validation VM has no Visual C++ runtime, and its post-install check runs the exe. A Windows binary that imports `VCRUNTIME140.dll` fails there with 0xC0000135 and gets the `Validation-Executable-Error` label, as 0.8.0 did. Since 0.8.1 the C runtime is linked statically (`.cargo/config.toml`), and the release workflow runs `scripts/check-windows-deps.ps1` on both Windows binaries.
 
 Validate and test locally (enabling local manifests needs an administrator shell; disable it again afterwards):
 ```powershell
-winget validate --manifest packaging\winget\0.8.1
+winget validate --manifest packaging\winget\0.8.2
 winget settings --enable LocalManifestFiles      # admin
-winget install --manifest packaging\winget\0.8.1
+winget install --manifest packaging\winget\0.8.2
 winget uninstall QraftNodeKyoto.fds
 winget settings --disable LocalManifestFiles     # admin
 ```
@@ -74,8 +74,8 @@ brew install tsucky230/tap/fds
 class Fds < Formula
   desc "Lightweight, fast, keyboard-first TUI file manager"
   homepage "https://tsucky230.github.io/fds/"
-  url "https://github.com/tsucky230/fds/archive/refs/tags/v0.8.0.tar.gz"
-  sha256 "8113e091345140a772e3eb3e4a622b536b7bb7fd6c7f9e402df6c40ec8d63d56"
+  url "https://github.com/tsucky230/fds/archive/refs/tags/v0.8.2.tar.gz"
+  sha256 "c5031c82335edd12e50fea6e2d1992ddf48ce9cd3b87be133ef85910543ee646"
   license "GPL-3.0-only"
   head "https://github.com/tsucky230/fds.git", branch: "main"
 
@@ -205,9 +205,9 @@ package() {
 
 ## ⚠️ Known Limitations
 
-### Current (v0.8.1)
-- Homebrew: tap only (`brew install tsucky230/tap/fds`), built from source; not in homebrew-core. The tap formula is still at v0.8.0; 0.8.1 changes only the Windows binaries
-- winget: available as `QraftNodeKyoto.fds` ([microsoft/winget-pkgs#468247](https://github.com/microsoft/winget-pkgs/pull/468247))
+### Current (v0.8.2)
+- Homebrew: tap only (`brew install tsucky230/tap/fds`), built from source; not in homebrew-core. The tap formula is at v0.8.2
+- winget: available as `QraftNodeKyoto.fds` (0.8.2: [microsoft/winget-pkgs#517494](https://github.com/microsoft/winget-pkgs/pull/517494), merged 2026-12-25)
 - Not on crates.io (the name `fds` belongs to an unrelated project); use `cargo install --git https://github.com/tsucky230/fds --locked` or the GitHub Release binaries
 
 ### Future (v1.0.0+)
